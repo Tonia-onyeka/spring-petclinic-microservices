@@ -1,0 +1,16 @@
+# Approved Trivy vulnerability exceptions for the CI image scans (PETPLAT-105).
+# Used by .github/workflows/build-push.yml (trivyignores input). Plain .trivyignore format:
+# the action merges the listed files into one extension-less file, so the YAML format
+# (.trivyignore.yaml) is not expected to work through it (inferred, not tested).
+#
+# CURRENTLY NO ACTIVE EXCEPTIONS. Do not add blanket entries.
+#
+# Rules for adding an entry (one finding ID per line, each preceded by comment lines):
+#   1. Add a comment above the entry: why it is accepted, who approved it, the ticket.
+#   2. Always set an expiry with exp:YYYY-MM-DD so the exception cannot live forever.
+#   3. Use the exact CVE ID. Never add wildcards or whole packages.
+#   4. An entry applies to every service scanned by the workflow, because the file is shared.
+#
+# Example (illustration only, keep it commented out):
+#   # Accepted: not reachable in our configuration. Approved by <role>, PETPLAT-<n>.
+#   # CVE-0000-00000 exp:2099-01-01
