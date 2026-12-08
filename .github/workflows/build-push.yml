@@ -114,14 +114,12 @@ jobs:
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
 
-      - name: Configure AWS credentials (OIDC)
-        uses: aws-actions/configure-aws-credentials@v4
+      # Reusable composite action (PETPLAT-53): OIDC role assumption and ECR login.
+      - name: Configure AWS credentials and log in to Amazon ECR
+        uses: ./.github/actions/ecr-login
         with:
           role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
           aws-region: ${{ env.AWS_REGION }}
-
-      - name: Log in to Amazon ECR
-        uses: aws-actions/amazon-ecr-login@v2
 
       # Ports are the documented runtime ports (technical-spec service inventory), not the
       # unreliable docker.image.exposed.port values in the module poms. EXPOSE is metadata only.

@@ -1,0 +1,33 @@
+# Reusable ECR authentication (PETPLAT-53): assume the GitHub Actions role through OIDC, then
+# log in to Amazon ECR. Used as a step of the build job in build-push.yml.
+#
+# A composite action is used instead of a reusable workflow because the Docker login must be
+# available to the later build and push steps of the same job; a reusable workflow runs as a
+# separate job.
+#
+# The calling job must grant `id-token: write` and must check out the repository first (a local
+# action is read from the checked-out files). The role ARN is passed in as an input; this action
+# reads no secrets itself.
+
+name: ECR login
+description: Assume the GitHub Actions AWS role through OIDC and log in to Amazon ECR.
+
+inputs:
+  role-to-assume:
+    description: ARN of the IAM role to assume through GitHub OIDC.
+    required: true
+  aws-region:
+    description: AWS region of the ECR registry.
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Configure AWS credentials (OIDC)
+      uses: aws-actions/configure-aws-credentials@v4
+      with:
+        role-to-assume: ${{ inputs.role-to-assume }}
+        aws-region: ${{ inputs.aws-region }}
+
+    - name: Log in to Amazon ECR
+      uses: aws-actions/amazon-ecr-login@v2
