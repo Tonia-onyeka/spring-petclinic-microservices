@@ -179,6 +179,27 @@ jobs:
       #
       # HIGH report: never fails the job (exit-code 0). Runs before the CRITICAL gate so the
       # HIGH report exists even when the gate fails.
+
+      - name: Install Trivy from official GitHub release
+        env:
+          TRIVY_VERSION: '0.77.0'
+        run: |
+          set -euo pipefail
+          asset="trivy_${TRIVY_VERSION}_Linux-64bit.tar.gz"
+          base="https://github.com/aquasecurity/trivy/releases/download/v${TRIVY_VERSION}"
+
+          mkdir -p "$RUNNER_TEMP/trivy"
+          cd "$RUNNER_TEMP/trivy"
+
+          curl -fsSL "$base/$asset" -o "$asset"
+          curl -fsSL "$base/trivy_${TRIVY_VERSION}_checksums.txt" -o checksums.txt
+
+          grep -F "  ${asset}" checksums.txt | sha256sum --check -
+          tar -xzf "$asset" trivy
+          sudo install -m 0755 trivy /usr/local/bin/trivy
+
+          trivy --version
+
       - name: Trivy scan (report HIGH, non-blocking)
         uses: aquasecurity/trivy-action@v0.32.0
         with:
@@ -186,6 +207,7 @@ jobs:
           format: json
           output: trivy-high-${{ matrix.service }}.json
           severity: HIGH
+          skip-setup-trivy: true
           exit-code: '0'
           trivyignores: .trivyignore
 
@@ -224,6 +246,7 @@ jobs:
           format: json
           output: trivy-${{ matrix.service }}.json
           severity: CRITICAL
+          skip-setup-trivy: true
           exit-code: '1'
           trivyignores: .trivyignore
 
