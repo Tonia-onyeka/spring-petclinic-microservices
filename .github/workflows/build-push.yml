@@ -180,7 +180,7 @@ jobs:
       # HIGH report: never fails the job (exit-code 0). Runs before the CRITICAL gate so the
       # HIGH report exists even when the gate fails.
       - name: Trivy scan (report HIGH, non-blocking)
-        uses: aquasecurity/trivy-action@v0.31.0
+        uses: aquasecurity/trivy-action@v0.32.0
         with:
           image-ref: ${{ steps.meta.outputs.image }}
           format: json
@@ -218,7 +218,7 @@ jobs:
 
       # Scan before push: any CRITICAL finding fails the job and nothing is pushed.
       - name: Trivy scan (fail on CRITICAL)
-        uses: aquasecurity/trivy-action@v0.31.0
+        uses: aquasecurity/trivy-action@v0.32.0
         with:
           image-ref: ${{ steps.meta.outputs.image }}
           format: json
